@@ -1,0 +1,14 @@
+[
+ {
+  "fichero": "cuadricula.png",
+  "nombre": "Cuadrícula 50 × 50 m (sin plano)",
+  "planta": "P0",
+  "px_por_metro": 20,
+  "origen_px": [
+   0,
+   0
+  ],
+  "ancho_px": 1000,
+  "alto_px": 1000
+ }
+]

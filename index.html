@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Captura iPhone">
+<meta name="theme-color" content="#1e3a8a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<title>Captura interior (iPhone)</title>
+<style>
+  :root { --azul:#1e3a8a; --azul2:#3b5bdb; --verde:#2f9e44; --naranja:#e8590c; --rojo:#c92a2a; --gris:#868e96; --fondo:#f4f5f9; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; background:var(--fondo); font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:#1a1b1e; }
+  body { display:flex; flex-direction:column; padding-top:env(safe-area-inset-top); }
+  header { background:var(--azul); color:#fff; padding:10px 14px; display:flex; align-items:center; gap:10px; }
+  header h1 { font-size:17px; margin:0; flex:1; }
+  #estadoCorto { font-size:13px; opacity:.9; text-align:right; white-space:nowrap; }
+  nav { display:flex; background:#fff; border-bottom:1px solid #dee2e6; }
+  nav button { flex:1; border:0; background:none; padding:11px 0; font-size:15px; color:var(--gris); border-bottom:3px solid transparent; }
+  nav button.activa { color:var(--azul); border-bottom-color:var(--azul); font-weight:600; }
+  main { flex:1; overflow:auto; padding:12px 12px calc(12px + env(safe-area-inset-bottom)); }
+  .pagina { display:none; } .pagina.activa { display:block; }
+  .tarjeta { background:#fff; border-radius:14px; padding:12px 14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .tarjeta h2 { font-size:15px; margin:0 0 8px; }
+  .fila { display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px solid #f1f3f5; font-size:14px; }
+  .fila:last-child { border-bottom:0; }
+  .fila b { font-weight:600; text-align:right; }
+  .si { color:var(--verde); } .no { color:var(--rojo); } .duda { color:var(--naranja); }
+  .boton { display:block; width:100%; border:0; border-radius:12px; padding:14px; font-size:17px; font-weight:600; margin:8px 0; background:var(--azul2); color:#fff; }
+  .boton.secundario { background:#e7ecff; color:var(--azul); }
+  .boton.peligro { background:var(--rojo); }
+  .boton:disabled { opacity:.45; }
+  .nota { font-size:13px; color:#495057; }
+  select { width:100%; padding:10px; font-size:16px; border-radius:10px; border:1px solid #ced4da; background:#fff; }
+  #pagPlano.activa { display:flex; flex-direction:column; height:100%; }
+  #contPlano { position:relative; flex:1; min-height:300px; background:#e9ecef; border-radius:12px; overflow:hidden; touch-action:none; }
+  #lienzo { position:absolute; inset:0; width:100%; height:100%; }
+  #barraPlano { display:flex; gap:8px; margin-top:8px; }
+  #barraPlano .boton { margin:0; padding:12px 6px; font-size:15px; }
+  #infoPlano { font-size:13px; color:#495057; margin-top:6px; min-height:36px; }
+  .leyenda span { display:inline-block; width:10px; height:10px; border-radius:50%; margin:0 4px 0 8px; vertical-align:middle; }
+  #aviso { position:fixed; left:12px; right:12px; bottom:calc(16px + env(safe-area-inset-bottom)); background:#212529; color:#fff; padding:12px 14px; border-radius:12px; font-size:15px; display:none; z-index:10; }
+  ul.sesiones { list-style:none; margin:0; padding:0; }
+  ul.sesiones li { padding:8px 0; border-bottom:1px solid #f1f3f5; display:flex; align-items:center; gap:8px; font-size:14px; }
+  ul.sesiones li div { flex:1; }
+  ul.sesiones button { border:0; background:#e7ecff; color:var(--azul); border-radius:8px; padding:8px 10px; font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Captura interior · iPhone</h1>
+  <div id="estadoCorto">parado</div>
+</header>
+<nav>
+  <button data-pag="pagPrueba" class="activa">Prueba</button>
+  <button data-pag="pagPlano">Plano</button>
+  <button data-pag="pagDatos">Datos</button>
+</nav>
+<main>
+  <!-- ============================================================ PRUEBA -->
+  <section id="pagPrueba" class="pagina activa">
+    <div class="tarjeta" id="tarjModo"></div>
+
+    <div class="tarjeta">
+      <h2>1 · Permisos</h2>
+      <p class="nota">Safari solo deja leer los sensores después de tocar un botón. Acepta los avisos de «Movimiento y orientación» y de «Ubicación».</p>
+      <button class="boton" id="btPermisos">Dar permisos</button>
+    </div>
+
+    <div class="tarjeta">
+      <h2>2 · Grabar</h2>
+      <select id="selPlano"></select>
+      <button class="boton" id="btGrabar" disabled>Empezar a grabar</button>
+      <p class="nota" id="notaGrabar">La pantalla se queda encendida mientras graba. Si sales de la app o bloqueas el iPhone, Safari para los sensores (eso es parte de lo que medimos).</p>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Lo que da este iPhone (medido)</h2>
+      <div id="capacidades"></div>
+    </div>
+
+    <div class="tarjeta" id="tarjVivo" style="display:none">
+      <h2>En vivo</h2>
+      <div id="vivo"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ PLANO -->
+  <section id="pagPlano" class="pagina">
+    <div id="contPlano"><canvas id="lienzo"></canvas></div>
+    <div id="barraPlano">
+      <button class="boton" id="btAqui" disabled>Estoy aquí</button>
+      <button class="boton secundario" id="btAnular" disabled>Anular última</button>
+    </div>
+    <div id="infoPlano">Toca el plano donde estás y pulsa «Estoy aquí». Marca en cada esquina o cambio de dirección.</div>
+    <div class="nota leyenda">Posición por pasos con: <span style="background:#3b5bdb"></span>giroscopio <span style="background:#ae3ec9"></span>brújula <span style="background:#2f9e44"></span>marcas</div>
+  </section>
+
+  <!-- ============================================================ DATOS -->
+  <section id="pagDatos" class="pagina">
+    <div class="tarjeta">
+      <h2>Grabaciones guardadas en este iPhone</h2>
+      <p class="nota">Se guardan dentro de la app (aunque se cierre). Para traerlas: «Preparar» y luego «Enviar» → AirDrop, Correo o Guardar en Archivos.</p>
+      <ul class="sesiones" id="listaSesiones"></ul>
+    </div>
+    <div class="tarjeta">
+      <h2>Planos</h2>
+      <p class="nota" id="estadoClave"></p>
+      <input id="txtClave" placeholder="Pega aquí la clave o el enlace" autocomplete="off" autocapitalize="off" spellcheck="false"
+             style="width:100%;padding:10px;font-size:16px;border-radius:10px;border:1px solid #ced4da">
+      <button class="boton secundario" id="btClave">Desbloquear planos</button>
+    </div>
+    <div class="tarjeta">
+      <h2>Acerca de</h2>
+      <div class="nota" id="acerca"></div>
+    </div>
+  </section>
+</main>
+<div id="aviso"></div>
+<script src="app.js"></script>
+</body>
+</html>
