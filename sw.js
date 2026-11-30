@@ -1,7 +1,7 @@
 // Funciona sin red: la app y los planos quedan guardados en el iPhone.
 // app (html/js): primero la red (para recibir cambios), si no hay, lo guardado.
 // planos e iconos: primero lo guardado.
-const CACHE = 'captura-iphone-v1';
+const CACHE = 'captura-iphone-v2';
 const BASE = ['./', 'index.html', 'app.js', 'manifest.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png', 'planos/planos.json'];
 
 self.addEventListener('install', (e) => {

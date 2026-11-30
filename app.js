@@ -9,7 +9,7 @@
  * más eventos.csv (huecos, pantalla, permisos) y pasos.csv (posición por pasos en vivo).
  * Todo se guarda en IndexedDB cada 2 s, así que sobrevive a un cierre o recarga.
  */
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const $ = (s) => document.querySelector(s);
 const RAD = Math.PI / 180;
 
